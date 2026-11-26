@@ -1,36 +1,38 @@
+networks:
+  network:
+    driver: bridge
+
 services:
+  db:
+    image: postgres:${PG_VERSION}
+    restart: no
+    volumes:
+      - db-data:/var/lib/postgresql
+    networks:
+      - network
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASS}
+
   odoo:
-    image: odoo:18
+    image: odoo:${ODOO_VERSION}
     restart: no
     depends_on:
-      - odoo-db
+      - db
     ports:
       - "8069:8069"
     volumes:
       - odoo-data:/var/lib/odoo
       - ./config:/etc/odoo
-      - ./third-party:/mnt/extra-addons
-      - ./custom-addons:/mnt/custom-addons
+      - ./addons:/mnt/addons
     networks:
-      - odoo-network
+      - network
     environment:
-      - HOST=odoo-db
-      - USER=odoo
-      - PASSWORD=odoo
-  odoo-db:
-    image: postgres:16
-    restart: no
-    volumes:
-      - odoo-db-data:/var/lib/postgresql/data
-    networks:
-      - odoo-network
-    environment:
-      - POSTGRES_DB=postgres
-      - POSTGRES_PASSWORD=odoo
-      - POSTGRES_USER=odoo
-networks:
-  odoo-network:
-    driver: bridge
+      - HOST=db
+      - USER=${DB_USER}
+      - PASSWORD=${DB_PASS}
+
 volumes:
-  odoo-db-data:
+  db-data:
   odoo-data:
