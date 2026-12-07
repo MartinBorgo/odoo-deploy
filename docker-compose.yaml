@@ -26,6 +26,7 @@ services:
       - odoo-data:/var/lib/odoo
       - ./config:/etc/odoo
       - ./addons:/mnt/addons
+      - ./log:/var/log
     networks:
       - network
     environment:
